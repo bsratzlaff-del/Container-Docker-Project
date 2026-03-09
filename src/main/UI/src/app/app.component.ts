@@ -15,6 +15,8 @@ import {map} from "rxjs/operators";
 })
 export class AppComponent implements OnInit{
 
+  presentationMessage: string = '';
+
   constructor(private httpClient:HttpClient){}
 
   private baseURL:string='http://localhost:8080';
@@ -33,6 +35,15 @@ export class AppComponent implements OnInit{
         checkin: new FormControl(' '),
         checkout: new FormControl(' ')
       });
+      this.httpClient.get('http://localhost:8080/presentation', {responseType: 'text'})
+        .subscribe(
+          (res)=> {
+            this.presentationMessage = res;
+          },
+          (err) => {
+            console.log(err);
+          }
+        );
 
  //     this.rooms=ROOMS;
 
