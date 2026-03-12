@@ -6,16 +6,16 @@ import {map} from "rxjs/operators";
 
 
 
-
-
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent implements OnInit{
+export class AppComponent implements OnInit {
 
-  presentationMessage: string = '';
+  welcomeMessageEn: string = ' ';
+  welcomeMessageFr: string = ' ';
+  presentationMessage: string = ' ';
 
   constructor(private httpClient:HttpClient){}
 
@@ -30,23 +30,34 @@ export class AppComponent implements OnInit{
   currentCheckInVal!:string;
   currentCheckOutVal!:string;
 
-    ngOnInit(){
-      this.roomsearch= new FormGroup({
+    ngOnInit() {
+      this.roomsearch = new FormGroup({
         checkin: new FormControl(' '),
         checkout: new FormControl(' ')
       });
-      this.httpClient.get('http://localhost:8080/presentation', {responseType: 'text'})
-        .subscribe(
-          (res)=> {
-            this.presentationMessage = res;
+
+      this.httpClient.get<string[]>('http://localhost:8080/api/welcome')
+        .subscribe({
+          next: (data) => {
+            console.log("Success! Received:", data);
+            this.welcomeMessageEn = data[0];
+            this.welcomeMessageFr = data[1];
           },
-          (err) => {
-            console.log(err);
+          error: (err) => {
+            console.log("Error fetching welcome messages:", err);
           }
-        );
+        });
 
- //     this.rooms=ROOMS;
-
+      this.httpClient.get('http://localhost:8080/api/presentation-time', {responseType: 'text'})
+        .subscribe({
+          next:(data) => {
+            this.presentationMessage = data;
+            console.log("Presentation message:", this.presentationMessage);
+          },
+          error: (err) => {
+            console.log("Error fetching presentation time:", err);
+          }
+        });
 
     const roomsearchValueChanges$ = this.roomsearch.valueChanges;
 
